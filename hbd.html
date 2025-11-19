@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A special birthday surprise page">
+    <title>Happy Birthday My Love</title>
+    
+    <!-- Google Fonts: Inter for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* * ENGINEERING NOTE: Theming System
+         * We use CSS variables for a 'Write Once, Theme Everywhere' approach.
+         * The .dark-theme class overrides these variables dynamically.
+         */
+        :root {
+            --bg-color: #fafafa;
+            --card-bg: #ffffff;
+            --text-main: #18181b; /* Zinc 900 */
+            --text-muted: #71717a; /* Zinc 500 */
+            --accent-color: #f43f5e; /* Rose 500 */
+            --accent-hover: #e11d48; /* Rose 600 */
+            --btn-text: #ffffff;
+            --shadow-elevation: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+            --border-radius: 24px;
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --control-bg: #ffffff;
+            --timeline-line: #f4f4f5;
+        }
+
+        /* Dark Theme Overrides */
+        body.dark-theme {
+            --bg-color: #09090b; /* Zinc 950 */
+            --card-bg: #18181b; /* Zinc 900 */
+            --text-main: #f4f4f5; /* Zinc 100 */
+            --text-muted: #a1a1aa; /* Zinc 400 */
+            --accent-color: #fb7185; /* Rose 400 */
+            --accent-hover: #f43f5e; /* Rose 500 */
+            --btn-text: #18181b;
+            --shadow-elevation: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --control-bg: #27272a;
+            --timeline-line: #27272a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Subtle Background Grain/Gradient */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.1) 0%, transparent 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Top Right Controls (Dark Mode / Music) */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--control-bg);
+            border: 1px solid rgba(0,0,0,0.05);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Background Hearts */
+        .bg-heart {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            opacity: 0;
+            z-index: 0;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+        
+        .bg-heart svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: var(--accent-color);
+            stroke-width: 1.5;
+            opacity: 0.3;
+        }
+
+        /* Main Container */
+        .container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 80px 60px;
+            max-width: 680px;
+            width: 90%;
+            box-shadow: var(--shadow-elevation);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255,255,255,0.05);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+            margin-bottom: 48px;
+            letter-spacing: -0.01em;
+        }
+
+        .big-heart {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin: 0 0 32px 0;
+            display: inline-block;
+            filter: drop-shadow(0 10px 15px rgba(244, 63, 94, 0.2));
+            animation: floatHeart 3s ease-in-out infinite;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .message {
+            color: var(--text-main);
+            font-size: 1.125rem;
+            line-height: 1.75;
+            font-weight: 300;
+            margin-bottom: 56px;
+            text-align: center;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .message p { margin-bottom: 1.5em; }
+
+        /* Modern Button */
+        .action-btn {
+            background: var(--text-main);
+            color: var(--card-bg);
+            border: none;
+            padding: 18px 42px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            letter-spacing: -0.01em;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-color);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.5);
+        }
+
+        /* Surprise Section */
+        .hidden { display: none; opacity: 0; }
+        .visible { display: block; animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .love-meter-container { margin: 40px 0; text-align: center; }
+        
+        .love-meter-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .love-meter-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--timeline-line);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .love-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 10px;
+        }
+        
+        .love-percent {
+            margin-top: 10px;
+            font-weight: 800;
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        /* Minimalist Grid */
+        .photos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin: 40px 0;
+        }
+
+        .photo-card {
+            aspect-ratio: 1;
+            background: var(--timeline-line);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .placeholder-text {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+        
+        .photo-card:hover .placeholder-text { opacity: 1; transform: scale(1.1); }
+
+        /* Quote Generator Section */
+        .quote-section {
+            margin: 40px 0;
+            padding: 24px;
+            background: var(--timeline-line);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .quote-section:active { transform: scale(0.98); }
+
+        .quote-text {
+            font-style: italic;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .quote-sub {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Typewriter Cursor */
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background-color: var(--accent-color);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .container { padding: 40px 24px; }
+            .photos { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            h1 { font-size: 2.2rem; }
+            .action-btn { width: 100%; }
+            .controls { top: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="control-btn" id="themeToggle" aria-label="Toggle Dark Mode">
+            <!-- Sun Icon -->
+            <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <!-- Moon Icon (Hidden by default) -->
+            <svg id="moonIcon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        
+        <button class="control-btn" id="musicToggle" aria-label="Toggle Music">
+            <!-- Play Icon -->
+            <svg id="playIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <!-- Pause Icon -->
+            <svg id="pauseIcon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        </button>
+    </div>
+
+    <!-- Hidden Audio Element: Add your own music file here -->
+    <audio id="bgMusic" loop>
+        <source src="SpotiDown.App - Pastikan Riuh Akhiri Malammu - Perunggu.mp3" type="audio/mp3">
+    </audio>
+
+    <main class="container">
+        <h1>Happy Birthday</h1>
+        <div class="subtitle">Nayaaaa</div>
+        
+        <div class="big-heart">❤️</div>
+        
+        <div class="message">
+            <p>On this day the stars leaned closer,
+                As if they knew a wish was made.
+                A girl was born, the world grew softer,
+                And even flowers bloomed in shade.</p>
+            <p>Today I celebrate your laughter,
+                Your heart so gentle, love so true.
+                The world feels brighter ever after…
+                All because I met you.</p>
+        </div>
+
+        <button id="revealBtn" class="action-btn">
+            Open Surprise
+        </button>
+
+        <div id="surpriseSection" class="hidden">
+            <div class="love-meter-container">
+                <span class="love-meter-label">Calculating Love</span>
+                <div class="love-meter-bar">
+                    <div class="love-fill" id="loveFill"></div>
+                </div>
+                <div class="love-percent" id="lovePercent">0%</div>
+            </div>
+            
+            <!-- Random Quote Generator -->
+            <div class="quote-section" id="quoteBox">
+                <div class="quote-text">"In all the world, there is no heart for me like yours."</div>
+                <div class="quote-sub">Tap for another reason why I love you</div>
+            </div>
+
+            <!-- Photo Grid -->
+            <div class="photos">
+                <div class="photo-card">
+                    <img src="WhatsApp Image 2025-11-19 at 9.03.36 PM.jpeg" alt="Our memory 1">
+                </div>
+                <div class="photo-card">
+                    <img src="WhatsApp Image 2025-11-19 at 9.03.37 PM.jpeg" alt="Our memory 2">
+                </div>
+                <div class="photo-card">
+                    <img src="WhatsApp Image 2025-11-19 at 9.03.37 PM (1).jpeg" alt="Our memory 3">
+                </div>
+                <div class="photo-card">
+                    <img src="WhatsApp Image 2025-11-19 at 9.03.37 PM (2).jpeg" alt="Our memory 4">
+                </div>
+                <div class="photo-card">
+                    <img src="WhatsApp Image 2025-11-19 at 9.03.38 PM.jpeg" alt="Our memory 5">
+                </div>
+                <div class="photo-card">
+                    <img src="WhatsApp Image 2025-11-19 at 9.03.38 PM (1).jpeg" alt="Our memory 6">
+                </div>
+            </div>
+
+            <!-- Typewriter Final Message -->
+            <p id="typewriterText" style="color: var(--text-main); font-size: 1.2rem; margin-top: 48px; font-weight: 600; letter-spacing: -0.02em; min-height: 1.5em;">
+                <!-- Text injected by JS -->
+            </p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- CONFIGURATION ---
+            const CONFIG = {
+                heartInterval: 1500,
+                maxHearts: 10, 
+                loveMeterSpeed: 25,
+                typewriterSpeed: 100
+            };
+
+            // --- THEME TOGGLER ---
+            const themeToggle = document.getElementById('themeToggle');
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            let isDark = false;
+
+            themeToggle.addEventListener('click', () => {
+                isDark = !isDark;
+                document.body.classList.toggle('dark-theme');
+                if (isDark) {
+                    sunIcon.style.display = 'none';
+                    moonIcon.style.display = 'block';
+                } else {
+                    sunIcon.style.display = 'block';
+                    moonIcon.style.display = 'none';
+                }
+            });
+
+            // --- MUSIC CONTROLLER ---
+            const musicToggle = document.getElementById('musicToggle');
+            const bgMusic = document.getElementById('bgMusic');
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            let isPlaying = false;
+
+            musicToggle.addEventListener('click', () => {
+                if (isPlaying) {
+                    bgMusic.pause();
+                    playIcon.style.display = 'block';
+                    pauseIcon.style.display = 'none';
+                } else {
+                    // Note: Autoplay blocks on many browsers without user interaction
+                    // This button click counts as interaction
+                    bgMusic.play().catch(e => console.log("Please add a music source"));
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
+                }
+                isPlaying = !isPlaying;
+            });
+
+            // --- QUOTE GENERATOR ---
+            const quotes = [
+                "In all the world, there is no heart for me like yours.",
+                "I love you not only for what you are, but for what I am when I am with you.",
+                "You are my today and all of my tomorrows.",
+                "My favorite place is inside your hug.",
+                "Your smile is the reason for mine."
+            ];
+            const quoteBox = document.getElementById('quoteBox');
+            const quoteText = quoteBox.querySelector('.quote-text');
+
+            quoteBox.addEventListener('click', () => {
+                // Fade out
+                quoteText.style.opacity = '0';
+                setTimeout(() => {
+                    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+                    quoteText.textContent = `"${randomQuote}"`;
+                    // Fade in
+                    quoteText.style.opacity = '1';
+                }, 200);
+            });
+
+            // --- ANIMATION LOGIC ---
+            const createHeart = () => {
+                if (document.querySelectorAll('.bg-heart').length > CONFIG.maxHearts) return;
+
+                const heart = document.createElement('div');
+                heart.classList.add('bg-heart');
+                heart.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+                
+                heart.style.left = Math.random() * 100 + 'vw';
+                const duration = Math.random() * 10 + 10; 
+                heart.style.animation = `float ${duration}s linear infinite`;
+                
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), duration * 1000);
+            };
+
+            // Inject Styles for Float
+            const styleSheet = document.createElement("style");
+            styleSheet.innerText = `
+                @keyframes float {
+                    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+                    20% { opacity: 0.4; }
+                    80% { opacity: 0.4; }
+                    100% { transform: translateY(-100px) rotate(20deg); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(styleSheet);
+            setInterval(createHeart, CONFIG.heartInterval);
+
+            // --- TYPEWRITER EFFECT ---
+            function typeWriter(text, elementId) {
+                let i = 0;
+                const target = document.getElementById(elementId);
+                target.innerHTML = ""; // Clear
+                const cursor = document.createElement('span');
+                cursor.className = 'cursor';
+                target.appendChild(cursor);
+
+                function type() {
+                    if (i < text.length) {
+                        // Insert text before cursor
+                        cursor.insertAdjacentText('beforebegin', text.charAt(i));
+                        i++;
+                        setTimeout(type, CONFIG.typewriterSpeed);
+                    }
+                }
+                type();
+            }
+
+            // --- REVEAL SEQUENCE ---
+            const revealBtn = document.getElementById('revealBtn');
+            const surpriseSection = document.getElementById('surpriseSection');
+            const loveFill = document.getElementById('loveFill');
+            const lovePercent = document.getElementById('lovePercent');
+
+            revealBtn.addEventListener('click', (e) => {
+                e.target.style.transform = 'scale(0.9) translateY(10px)';
+                e.target.style.opacity = '0';
+                
+                setTimeout(() => {
+                    e.target.style.display = 'none';
+                    surpriseSection.classList.remove('hidden');
+                    surpriseSection.classList.add('visible');
+
+                    let percent = 0;
+                    const fillAnimation = setInterval(() => {
+                        percent++;
+                        loveFill.style.width = `${percent}%`;
+                        lovePercent.textContent = `${percent}%`;
+
+                        if (percent >= 100) {
+                            clearInterval(fillAnimation);
+                            lovePercent.textContent = '∞';
+                            triggerMinimalConfetti();
+                            
+                            // Trigger Typewriter after meter finishes
+                            setTimeout(() => {
+                                typeWriter("Happy Birthday, my love. ❤️", "typewriterText");
+                            }, 500);
+                        }
+                    }, CONFIG.loveMeterSpeed);
+                }, 300);
+            });
+
+            // Minimal Confetti
+            const triggerMinimalConfetti = () => {
+                const colors = ['#f43f5e', '#18181b', '#d4d4d8'];
+                for (let i = 0; i < 40; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'absolute';
+                    confetti.style.width = '6px';
+                    confetti.style.height = '6px';
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = '50%';
+                    confetti.style.top = '50%';
+                    confetti.style.transition = 'all 1.5s cubic-bezier(0.25, 1, 0.5, 1)';
+                    confetti.style.zIndex = '100';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => {
+                        const x = (Math.random() - 0.5) * window.innerWidth * 0.8;
+                        const y = (Math.random() - 0.5) * window.innerHeight * 0.8;
+                        confetti.style.transform = `translate(${x}px, ${y}px)`;
+                        confetti.style.opacity = '0';
+                    }, 10);
+                    setTimeout(() => confetti.remove(), 1500);
+                }
+            };
+        });
+    </script>
+</body>
+</html>
